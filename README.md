@@ -2,8 +2,9 @@
 
 *A solo-built project — this doc serves as both working documentation for
 myself (commands, structure, decisions, what's still open) and an overview
-for anyone else looking at the repo. Still early — will keep growing
-alongside the in-app About/FAQ screens as more categories get built.*
+for anyone else looking at the repo. v1 is feature-complete and in
+store-release prep — this doc grows alongside the in-app About/FAQ
+screens and PRIVACY.md as things change.*
 
 ## Table of Contents
 
@@ -48,20 +49,20 @@ or transmits about you.
   Phone Settings, since apps can't grant or revoke OS permissions on
   their own
 
-**Where this stands right now:** Onboarding, Home, all of Settings, and
-three categories - Books, Comics/Manga, and Movies - are working
-end-to-end: add, edit, sort/filter, search, cover photos, rate, review,
-delete. Every item can be added three ways - real barcode scanning,
-typing the ISBN/UPC directly, or searching by title and picking a real
-result - and every category now shows a cover photo (auto-fetched where
-one's available, or added by hand) both in its list and its Edit screen.
-Settings → Data backs up everything, covers included, to one real file
-rather than pasted text. Every other category widget shows "Coming soon"
-until its own screen is built - Movies, TV Shows, Anime, Vinyl/CD, and
-Tabletop Games were all built out of the original planned order in
-[Media-Base-Roadmap.md](./Media-Base-Roadmap.md) per explicit request -
-nothing remains in that order now, every category originally planned
-for v1 (aside from Music and Puzzles, both removed - see below) is done.
+**Where this stands right now:** v1 is feature-complete and in store
+release prep. All seven categories - Books, Comics/Manga, Movies, TV
+Shows, Anime, Vinyl/CD, and Tabletop Games - work end-to-end: add (by
+hand, by barcode where it makes sense, or by title search), edit,
+sort/filter, search, A-Z index, cover photos, rate, review, hold-to-
+select delete. Onboarding, Home (daily suggestions), and all of Settings
+(Profile, Theme, Data, Permissions, About, FAQ) are done too. Settings →
+Data backs up everything, covers included, to one real file, and
+restores it across installs. Music and Puzzles were both considered and
+removed rather than built (see Section 6 and
+[Media-Base-Roadmap.md](./Media-Base-Roadmap.md)). Two App Store Connect
+apps (UAT for TestFlight, Store for the public release) are built from
+this one codebase, and `PRIVACY.md` and `Media-Base-Store-Info.md` hold
+the privacy policy and every App Store Connect field.
 `lib/useAlphabetScroll.ts` (A-Z
 index) and `components/TitleSearchInput.tsx`/`components/SearchBar.tsx`/
 `components/CoverThumbnail.tsx`/`components/CoverPicker.tsx` (title
@@ -2519,6 +2520,12 @@ code was simply wrong.
   ESLint config exists for this project, which is fine for its current
   scope, but worth knowing if code style consistency ever becomes a
   concern.
+- **Store release prep**: documentation sweep done - `PRIVACY.md` (policy
+  URL for App Store Connect / Play Console), `Media-Base-Store-Info.md`
+  (every App Store Connect field), the in-app About (Credits for every
+  data source, Privacy & Support links, app-info card) and FAQ
+  (collapsible). Versioning is automated (`version.json` +
+  `npm run bump:*` / `build:*`, see Section 3). Builds run on Expo SDK 58.
 - **Apple Developer Program enrollment**: complete - bundle
   identifiers, EAS project, and both the UAT and Store App Store
   Connect apps are all registered and confirmed working.
@@ -2539,7 +2546,8 @@ per explicit request.
 Confirmed at this point: all 7 categories working end-to-end (search/
 scan/manual entry, cover photos, genre filtering, ratings, hold-to-
 select, A-Z index), all required third-party attribution accurate and
-complete (TMDb/Discogs/BoardGameGeek), the daily reminder notification
+complete (TMDb/Discogs/BoardGameGeek, plus credits for Jikan, Open Library,
+and Google Books), the daily reminder notification
 and its badge both confirmed working, and the real backup file (create/
 restore/delete-all) confirmed working on-device. Share sheet wiring
 (sharing a rating/review via the native OS share sheet) was on this list

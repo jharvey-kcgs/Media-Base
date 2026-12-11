@@ -1,6 +1,6 @@
 # Privacy Policy for Media Base
 
-**Last updated:** August 2026
+**Last updated:** December 2026
 
 Media Base is a personal media-tracking app. This policy explains, plainly, what the app does and doesn't do with your information.
 
@@ -17,11 +17,14 @@ Every entry you add, its cover photo, rating, and review is stored locally on yo
 When you search for a title or scan a barcode, Media Base sends that search text or barcode number to one of the following public services, solely to look up the book/movie/album/game's own details (title, genre, cover art, and similar):
 
 - **TMDb** (movies, TV shows, anime)
+- **Jikan** (a MyAnimeList data service - anime only, used as a backup when TMDb has no match)
 - **Open Library** and **Google Books** (books, comics/manga)
 - **Discogs** (vinyl/CD)
 - **BoardGameGeek** (tabletop games)
 
-These requests only ever contain the title or barcode you typed or scanned - never your name, location, device identifiers, or any other personal information, since Media Base doesn't collect that information in the first place. Each of these services has its own privacy policy governing how they handle the request they receive; Media Base doesn't control or see anything on their end beyond the lookup result itself.
+These requests only ever contain the title or barcode you typed or scanned - Media Base never adds your name, location, device identifiers, or any other personal information to them, since it doesn't collect that information in the first place. As with any request made over the internet, the service receiving it can see your device's IP address, and cover images are downloaded from the same services' image servers the same way. Each of these services has its own privacy policy governing how they handle the request they receive; Media Base doesn't control or see anything on their end beyond the lookup result itself.
+
+On Movies, TV Shows, and Anime, the optional "Where to Watch" button opens TMDb's own watch page in your phone's web browser. That page is run by TMDb (with streaming data from JustWatch), is outside Media Base, and is covered by their privacy policies, not this one.
 
 ## Camera and Photo Library
 
@@ -31,7 +34,7 @@ Photo Library access is used only when you choose "Choose from Library" for a co
 
 ## Notifications
 
-Media Base can send a single, optional daily local reminder ("Come check out today's recommendations!"). This is scheduled entirely on your own device - it is not a push notification from any server, and no data is transmitted to enable it. You can turn this off at any time in Settings → Permissions.
+Media Base can send a single, optional daily local reminder at 10:00 AM ("Come check out today's recommendations!"). This is scheduled entirely on your own device - it is not a push notification from any server, and no data is transmitted to enable it. You can turn this off at any time in Settings → Permissions.
 
 ## Backup and restore
 

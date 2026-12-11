@@ -25,6 +25,7 @@ const SECTIONS: {
   bullets?: { label: string; text: string }[];
   outro?: string;
   image?: { source: any; width: number; height: number; url: string; accessibilityLabel: string };
+  links?: { label: string; url: string }[];
 }[] = [
   {
     title: 'Profile',
@@ -74,7 +75,13 @@ const SECTIONS: {
   },
   {
     title: 'Data',
-    body: 'Save everything - your entries and their cover photos - to one backup file, restore from a previous backup file, or permanently delete all your data. Deletion is all-or-nothing and always asks for confirmation twice.',
+    intro: 'Everything lives in Settings → Data:',
+    bullets: [
+      { label: 'Save Backup File', text: 'saves your entries and their cover photos to one file, handed to your phone\'s own share sheet so you choose where it goes.' },
+      { label: 'Choose Backup File', text: 'restores from a backup file you pick, entries and cover photos included.' },
+      { label: 'Fix Broken Cover Photos', text: 'clears any cover photo that points to a file that no longer exists, so that entry shows the normal placeholder instead of a blank spot.' },
+      { label: 'Delete all data', text: 'permanently wipes everything. All-or-nothing, and always asks for confirmation twice.' },
+    ],
   },
   {
     title: 'Permissions',
@@ -88,7 +95,9 @@ const SECTIONS: {
   {
     title: 'Credits',
     bullets: [
-      { label: 'TMDb', text: 'this product uses the TMDb API but is not endorsed or certified by TMDb.' },
+      { label: 'TMDb', text: 'this product uses the TMDb API but is not endorsed or certified by TMDb. Streaming availability on its "Where to Watch" pages is provided by JustWatch.' },
+      { label: 'Jikan / MyAnimeList', text: 'anime details found through the backup lookup come from Jikan, an unofficial MyAnimeList API.' },
+      { label: 'Open Library, Google Books', text: 'book and comic details and covers come from Open Library and Google Books.' },
       { label: 'Discogs', text: "this application uses Discogs' API but is not affiliated with, sponsored or endorsed by Discogs. 'Discogs' is a trademark of Zink Media, LLC." },
       { label: 'BoardGameGeek', text: 'board and card game data provided by BoardGameGeek.' },
     ],
@@ -99,6 +108,14 @@ const SECTIONS: {
       url: 'https://boardgamegeek.com',
       accessibilityLabel: 'Powered by BGG - opens BoardGameGeek',
     },
+  },
+  {
+    title: 'Privacy & Support',
+    body: 'No account, no ads, no tracking - everything you add stays on your device. Title and barcode lookups send only what you searched for to the public services listed above. The full policy and a place to report problems are linked here.',
+    links: [
+      { label: 'Privacy Policy', url: 'https://github.com/jharvey-kcgs/Media-Base/blob/main/PRIVACY.md' },
+      { label: 'Support / Report a Problem', url: 'https://github.com/jharvey-kcgs/Media-Base' },
+    ],
   },
 ];
 
@@ -156,6 +173,24 @@ export default function AboutScreen({ navigation }: any) {
                 {section.outro}
               </AppText>
             )}
+            {section.links?.map((link) => (
+              <TouchableOpacity
+                key={link.url}
+                onPress={() => {
+                  Linking.openURL(link.url).catch((err) => {
+                    console.warn('Media Base: failed to open URL', err);
+                    Alert.alert("Couldn't open that", 'Something went wrong opening the link - please try again.');
+                  });
+                }}
+                accessibilityRole="link"
+                accessibilityLabel={link.label}
+                style={{ marginTop: 10 }}
+              >
+                <AppText style={{ color: theme.colors.accentReadable, fontSize: 14 * theme.fontScale, textDecorationLine: 'underline' }}>
+                  {link.label}
+                </AppText>
+              </TouchableOpacity>
+            ))}
             {section.image && (
               <TouchableOpacity
                 onPress={() => {
