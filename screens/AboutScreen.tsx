@@ -80,6 +80,7 @@ const SECTIONS: {
       { label: 'Save Backup File', text: 'saves your entries and their cover photos to one file, handed to your phone\'s own share sheet so you choose where it goes.' },
       { label: 'Choose Backup File', text: 'restores from a backup file you pick, entries and cover photos included.' },
       { label: 'Fix Broken Cover Photos', text: 'clears any cover photo that points to a file that no longer exists, so that entry shows the normal placeholder instead of a blank spot.' },
+      { label: 'Fill Missing Cover Photos', text: 'looks up and downloads a cover for every entry that has none (using its TMDb match, ISBN or title). Needs internet, and never replaces a cover that is already there.' },
       { label: 'Delete all data', text: 'permanently wipes everything. All-or-nothing, and always asks for confirmation twice.' },
     ],
   },

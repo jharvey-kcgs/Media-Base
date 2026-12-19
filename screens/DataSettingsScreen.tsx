@@ -10,8 +10,8 @@
 // worth knowing if it ever needs to go through an email attachment
 // limit on a very large library.
 
-import React from 'react';
-import { View, TouchableOpacity, StyleSheet, Alert, ScrollView } from 'react-native';
+import React, { useEffect, useRef, useState } from 'react';
+import { View, TouchableOpacity, StyleSheet, Alert, ScrollView, ActivityIndicator } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import * as Sharing from 'expo-sharing';
 import * as DocumentPicker from 'expo-document-picker';
@@ -19,10 +19,21 @@ import AppText from '../components/AppText';
 import ScreenHeader from '../components/ScreenHeader';
 import { useTheme } from '../lib/theme';
 import { exportAllData, importAllData, deleteAllData, repairBrokenCoverReferences } from '../lib/storage';
+import { fillMissingCovers, FillProgress } from '../lib/coverFill';
 import { CATEGORY_LABELS } from '../types/models';
 
 export default function DataSettingsScreen({ navigation }: any) {
   const { theme, refreshSettings } = useTheme();
+  const [fillProgress, setFillProgress] = useState<FillProgress | null>(null);
+  const cancelFill = useRef(false);
+
+  // Leaving this screen mid-fill stops the run (what's already been
+  // downloaded is kept - it's saved in small batches as it goes).
+  useEffect(() => {
+    return () => {
+      cancelFill.current = true;
+    };
+  }, []);
 
   const handleExport = async () => {
     try {
@@ -96,6 +107,54 @@ export default function DataSettingsScreen({ navigation }: any) {
             } catch (err: any) {
               console.warn('Media Base: repair failed', err);
               Alert.alert('Something went wrong', err.message ?? 'Please try again.');
+            }
+          },
+        },
+      ],
+    );
+  };
+
+  // Re-fetches covers for entries that have none, from the same public
+  // sources the add-entry lookups use (see lib/coverFill.ts). Never
+  // replaces a cover that's already there.
+  const handleFill = () => {
+    Alert.alert(
+      'Fill missing cover photos?',
+      "Looks up every entry that has no cover photo and downloads one from the same sources used when adding entries (TMDb, Open Library, Google Books, Discogs, BoardGameGeek). It needs an internet connection and can take a few minutes for a large library - keep the app open on this screen. Entries that already have a cover are never changed, and anything it can't match confidently is left alone.",
+      [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: 'Fill covers',
+          onPress: async () => {
+            cancelFill.current = false;
+            setFillProgress({ done: 0, total: 0, label: '' });
+            try {
+              const result = await fillMissingCovers({
+                onProgress: setFillProgress,
+                shouldCancel: () => cancelFill.current,
+              });
+              const label = (c: string) => CATEGORY_LABELS[c as keyof typeof CATEGORY_LABELS] ?? c;
+              const filledLines = Object.keys(result.filled).map((c) => `${label(c)}: ${result.filled[c]}`);
+              const missedLines = Object.keys(result.notFound).map((c) => `${label(c)}: ${result.notFound[c]}`);
+              if (result.total === 0) {
+                Alert.alert('Nothing to fill', 'Every entry already has a cover photo.');
+                return;
+              }
+              let message = filledLines.length > 0 ? `Added covers:\n${filledLines.join('\n')}` : 'No covers could be added.';
+              if (missedLines.length > 0) {
+                message += `\n\nCouldn't find a confident match (add by hand if you want one):\n${missedLines.join('\n')}`;
+              }
+              if (result.networkProblem) {
+                message += "\n\nStopped early - couldn't reach the internet. Check your connection and run it again to finish.";
+              } else if (result.cancelled) {
+                message += '\n\nStopped before finishing - run it again to continue where it left off.';
+              }
+              Alert.alert(result.networkProblem || result.cancelled ? 'Stopped' : 'Done', message);
+            } catch (err: any) {
+              console.warn('Media Base: cover fill failed', err);
+              Alert.alert('Something went wrong', err.message ?? 'Please try again.');
+            } finally {
+              setFillProgress(null);
             }
           },
         },
@@ -177,6 +236,35 @@ export default function DataSettingsScreen({ navigation }: any) {
         </AppText>
 
         <TouchableOpacity
+          onPress={handleFill}
+          disabled={fillProgress !== null}
+          accessibilityState={{ disabled: fillProgress !== null }}
+          style={[
+            styles.button,
+            { borderColor: theme.colors.border, backgroundColor: theme.colors.surface, marginTop: 24, opacity: fillProgress ? 0.6 : 1 },
+          ]}
+        >
+          <AppText style={{ color: theme.colors.text, fontSize: 16 * theme.fontScale }}>Fill Missing Cover Photos</AppText>
+        </TouchableOpacity>
+        {fillProgress ? (
+          <View style={styles.progressRow}>
+            <ActivityIndicator color={theme.colors.accentReadable} />
+            <AppText style={{ color: theme.colors.text, fontSize: 13 * theme.fontScale, marginLeft: 10, flex: 1 }}>
+              {fillProgress.total > 0
+                ? `Finding covers... ${fillProgress.done} of ${fillProgress.total}${fillProgress.label ? ` (${fillProgress.label})` : ''}`
+                : 'Checking your entries...'}
+            </AppText>
+            <TouchableOpacity onPress={() => { cancelFill.current = true; }} accessibilityRole="button" accessibilityLabel="Stop filling covers">
+              <AppText style={{ color: theme.colors.danger, fontSize: 13 * theme.fontScale }}>Stop</AppText>
+            </TouchableOpacity>
+          </View>
+        ) : null}
+        <AppText style={[styles.hint, { color: theme.colors.textMuted, fontSize: 12 * theme.fontScale }]}>
+          Downloads a cover for every entry that doesn't have one, using what each entry already knows about itself
+          (its TMDb match, ISBN, or title). Needs internet. Never replaces a cover that's already there.
+        </AppText>
+
+        <TouchableOpacity
           onPress={handleDelete}
           style={[styles.button, styles.dangerButton, { borderColor: theme.colors.danger }]}
         >
@@ -191,6 +279,7 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   content: { padding: 20, paddingTop: 8 },
   hint: { marginTop: 8, marginHorizontal: 4 },
+  progressRow: { flexDirection: 'row', alignItems: 'center', marginTop: 12, marginHorizontal: 4 },
   button: { borderWidth: 1, borderRadius: 8, paddingVertical: 14, alignItems: 'center' },
   dangerButton: { marginTop: 40, backgroundColor: 'transparent' },
 });

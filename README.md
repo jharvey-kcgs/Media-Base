@@ -2280,6 +2280,27 @@ framed as cleanup, not recovery, in its own confirmation text - it
 cannot bring back a photo that's actually gone; re-adding a cover for
 anything affected is still a manual, per-entry step afterward.
 
+**Fill Missing Cover Photos** (Dec 2026): the recovery half that the
+cleanup above deliberately wasn't. A real backup file turned up with
+every `coverImage` null and `covers: {}` - the photos were already gone
+before the export, so no restore could bring them back. `lib/coverFill.ts`
+(`fillMissingCovers()`) re-fetches them from the same public sources the
+add-entry lookups use: movies/TV/anime by stored `tmdbId` (direct
+`/movie/{id}` or `/tv/{id}` poster), falling back to a title search and,
+for anime, Jikan; books/comics by ISBN (lookup, then Open Library's
+cover-by-ISBN URL) or title + author; vinyl/CD via Discogs; tabletop via
+BoardGameGeek (exact-title match, then game details). It runs
+`repairBrokenCoverReferences()` first, goes one entry at a time with
+per-service pauses (Discogs/BGG/Jikan rate-limit), accepts only a title
+that matches closely, and never guesses. Results are saved in batches of
+10 through `applyFilledCovers()` (`lib/storage.ts`), which re-reads
+storage and only fills entries that STILL have no cover, so it can never
+overwrite a photo added by hand. Stops after 3 consecutive network
+errors, and can be stopped from the screen. Known limit: short generic
+titles ("Home", "Spy") can match a sequel's poster when TMDb has no id
+for them - entries with a stored `tmdbId` (all of them from lookups)
+are exact.
+
 **Permissions**: picking a photo from the library needs its own OS
 permission, separate from Camera (already in this app for barcode
 scanning) - not yet its own visible toggle on the Permissions settings

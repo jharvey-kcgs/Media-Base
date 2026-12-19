@@ -634,6 +634,46 @@ export async function repairBrokenCoverReferences(): Promise<Record<string, numb
   return cleared;
 }
 
+/** Every entry that currently has no cover photo, grouped by category -
+ * the worklist for lib/coverFill.ts ("Fill Missing Cover Photos"). Run
+ * repairBrokenCoverReferences() first if entries whose photo FILE is gone
+ * (not just null) should be included too. */
+export async function getEntriesMissingCovers(): Promise<{ category: string; items: any[] }[]> {
+  const groups: { category: string; items: any[] }[] = [];
+  for (const { category, key } of COVER_CATEGORY_KEYS) {
+    const raw = await AsyncStorage.getItem(key);
+    if (!raw) continue;
+    try {
+      const items = JSON.parse(raw);
+      if (!Array.isArray(items)) continue;
+      const missing = items.filter((item) => item && item.id && !item.coverImage);
+      if (missing.length > 0) groups.push({ category, items: missing });
+    } catch {
+      continue;
+    }
+  }
+  return groups;
+}
+
+/** Writes freshly downloaded covers (id -> local file URI) into their
+ * entries. Re-reads storage at write time and only fills an entry that
+ * STILL has no cover, so nothing the person added by hand while a fill
+ * was running can be overwritten. */
+export async function applyFilledCovers(category: string, covers: Record<string, string>): Promise<void> {
+  const entry = COVER_CATEGORY_KEYS.find((c) => c.category === category);
+  if (!entry) return;
+  const raw = await AsyncStorage.getItem(entry.key);
+  if (!raw) return;
+  let items: any[];
+  try {
+    items = JSON.parse(raw);
+  } catch {
+    return;
+  }
+  const updated = items.map((item) => (item && covers[item.id] && !item.coverImage ? { ...item, coverImage: covers[item.id] } : item));
+  await AsyncStorage.setItem(entry.key, JSON.stringify(updated));
+}
+
 /** All-or-nothing wipe, per the confirmed Settings > Data > Delete Data design. */
 export async function deleteAllData(): Promise<void> {
   await AsyncStorage.multiRemove(Object.values(KEYS));
